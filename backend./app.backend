@@ -1,0 +1,67 @@
+
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return jsonify({
+        "project": "SAFE_PATH AI",
+        "status": "Backend running",
+        "version": "1.0"
+    })
+
+
+@app.route("/health")
+def health():
+    return jsonify({"status": "healthy"})
+
+
+@app.route("/detect", methods=["POST"])
+def detect_accident():
+    data = request.get_json() or {}
+
+    impact = float(data.get("impact", 0))
+    rotation = float(data.get("rotation", 0))
+
+    if impact >= 8 and rotation >= 5:
+        result = "POSSIBLE ACCIDENT"
+        severity = "HIGH"
+    elif impact >= 5:
+        result = "UNUSUAL IMPACT"
+        severity = "MEDIUM"
+    else:
+        result = "NORMAL"
+        severity = "LOW"
+
+    return jsonify({
+        "event": result,
+        "severity": severity,
+        "requires_verification": result != "NORMAL"
+    })
+
+
+@app.route("/speed-risk", methods=["POST"])
+def speed_risk():
+    data = request.get_json() or {}
+
+    speed = float(data.get("speed", 0))
+    safe_speed = float(data.get("safe_speed", 40))
+
+    if speed > safe_speed:
+        risk = "HIGH"
+        warning = "Reduce speed"
+    else:
+        risk = "LOW"
+        warning = "Speed within advisory limit"
+
+    return jsonify({
+        "current_speed": speed,
+        "advisory_speed": safe_speed,
+        "risk": risk,
+        "warning": warning
+    })
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)
